@@ -122,25 +122,38 @@ class KeyStep:
     delay: float  # seconds to wait before this key
 
 
-_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
-_NEIGHBORS = {}
-for _r, _row in enumerate(_ROWS):
-    for _c, _ch in enumerate(_row):
-        near = []
-        if _c > 0:
-            near.append(_row[_c - 1])
-        if _c < len(_row) - 1:
-            near.append(_row[_c + 1])
-        for _rr in (_r - 1, _r + 1):
-            if 0 <= _rr < len(_ROWS):
-                near += [k for k in _ROWS[_rr][max(0, _c - 1) : _c + 1] if k]
-        _NEIGHBORS[_ch] = near
-
-_LEFT = set("qwertasdfgzxcvb12345`")
+_LAYOUTS = {
+    "qwerty": (["qwertyuiop", "asdfghjkl", "zxcvbnm"], set("qwertasdfgzxcvb12345`")),
+    "qwertz": (["qwertzuiop", "asdfghjkl", "yxcvbnm"], set("qwertasdfgyxcvb12345`")),
+    "azerty": (["azertyuiop", "qsdfghjklm", "wxcvbn"], set("azertqsdfgwxcvb12345`")),
+    "dvorak": (["pyfgcrl", "aoeuidhtns", "qjkxbmwvz"], set("pyfgcaoeuiqjkxb12345`")),
+}
 
 
-def _hand(ch: str) -> str:
-    return "L" if ch.lower() in _LEFT else "R"
+def _build_neighbors(rows: list[str]) -> dict[str, list[str]]:
+    neighbors: dict[str, list[str]] = {}
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            near = []
+            if c > 0:
+                near.append(row[c - 1])
+            if c < len(row) - 1:
+                near.append(row[c + 1])
+            for rr in (r - 1, r + 1):
+                if 0 <= rr < len(rows):
+                    near += [k for k in rows[rr][max(0, c - 1) : c + 1] if k]
+            neighbors[ch] = near
+    return neighbors
+
+
+_NEIGHBOR_TABLES = {name: _build_neighbors(rows) for name, (rows, _) in _LAYOUTS.items()}
+_NEIGHBORS = _NEIGHBOR_TABLES["qwerty"]
+_LEFT = _LAYOUTS["qwerty"][1]
+
+
+def _hand(ch: str, layout: str = "qwerty") -> str:
+    left = _LAYOUTS.get(layout.lower(), _LAYOUTS["qwerty"])[1]
+    return "L" if ch.lower() in left else "R"
 
 
 def _key_delay(prev: str, ch: str, rng: random.Random, base: float) -> float:
