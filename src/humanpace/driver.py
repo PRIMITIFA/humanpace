@@ -88,6 +88,31 @@ class Human(_Base):
         time.sleep(self._pause_time(0.05, 0.12))
         self.page.mouse.up(button=button)
 
+    def double_click(self, target: Target, *, button: str = "left") -> None:
+        self.click(target, button=button)
+        time.sleep(self._pause_time(0.05, 0.12))
+        self.page.mouse.down(button=button)
+        time.sleep(self._pause_time(0.04, 0.10))
+        self.page.mouse.up(button=button)
+
+    def right_click(self, target: Target) -> None:
+        self.click(target, button="right")
+
+    def scroll(self, dy: float, *, steps: int = 8) -> None:
+        """Scroll vertically by ``dy`` pixels in eased wheel steps."""
+        if dy == 0:
+            return
+        n = max(1, steps)
+        prev = 0.0
+        for i in range(1, n + 1):
+            t = i / n
+            eased = t * t * (3.0 - 2.0 * t)
+            target = dy * eased
+            delta = target - prev
+            prev = target
+            self.page.mouse.wheel(0, delta)
+            time.sleep(self._pause_time(0.015, 0.045))
+
     def type(self, target: Optional[Target], text: str, *, click: bool = True) -> None:
         """Type ``text``. Clicks ``target`` first unless ``click=False``/``target=None``."""
         if target is not None and click:
@@ -125,6 +150,31 @@ class AsyncHuman(_Base):
         await self.page.mouse.down(button=button)
         await asyncio.sleep(self._pause_time(0.05, 0.12))
         await self.page.mouse.up(button=button)
+
+    async def double_click(self, target: Target, *, button: str = "left") -> None:
+        await self.click(target, button=button)
+        await asyncio.sleep(self._pause_time(0.05, 0.12))
+        await self.page.mouse.down(button=button)
+        await asyncio.sleep(self._pause_time(0.04, 0.10))
+        await self.page.mouse.up(button=button)
+
+    async def right_click(self, target: Target) -> None:
+        await self.click(target, button="right")
+
+    async def scroll(self, dy: float, *, steps: int = 8) -> None:
+        """Scroll vertically by ``dy`` pixels in eased wheel steps."""
+        if dy == 0:
+            return
+        n = max(1, steps)
+        prev = 0.0
+        for i in range(1, n + 1):
+            t = i / n
+            eased = t * t * (3.0 - 2.0 * t)
+            target = dy * eased
+            delta = target - prev
+            prev = target
+            await self.page.mouse.wheel(0, delta)
+            await asyncio.sleep(self._pause_time(0.015, 0.045))
 
     async def type(self, target: Optional[Target], text: str, *, click: bool = True) -> None:
         if target is not None and click:
